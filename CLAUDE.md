@@ -422,7 +422,7 @@ storykin/
 │   ├── pipeline.py                 -- Full generation orchestration (story+images+DB)
 │   ├── fulfillment.py              -- Post-payment: build PDF -> Gelato print / email PDF
 │   ├── story_generator.py          -- GPT-4o story generation, Pydantic models
-│   ├── image_generator.py          -- gpt-image-1.5 async loop, rate limiter, upload
+│   ├── image_generator.py          -- gpt-image-2.6-flare async loop, rate limiter, upload
 │   ├── pdf_builder.py              -- ReportLab cover/interior/digital PDFs, upload
 │   ├── checkout.py                 -- Stripe session creation, Resend emails
 │   ├── gelato.py                   -- Gelato print order submission
@@ -623,9 +623,22 @@ DALL-E style anchor (appended to every image prompt):
 tenacity retry: 3 attempts, exponential backoff 2-10 seconds
 Cost: ~$0.15 per book
 
-### Step 2: Illustration generation (gpt-image-1.5)
+### Step 2: Illustration generation (gpt-image-2.6-flare)
 
-Model: gpt-image-1.5 (override with IMAGE_MODEL; Railway also sets it)
+Model: gpt-image-2.6-flare (override with IMAGE_MODEL; Railway also sets it,
+and the Railway value wins — changing the code default alone fixes nothing)
+
+gpt-image-1.5 WAS RETIRED by OpenAI, by 3 December 2026. Every book from
+3 to at least 17 December failed the same way ("The model 'gpt-image-1.5'
+does not exist") — 7 attempts by visitors in Christmas week, none of whom
+got a book. Nobody noticed for two weeks. Candidates tested 17 December,
+real generations at medium, from GET /v1/models:
+  gpt-image-2.6-flare     ~8s   rich watercolour, eyes honoured  <- chosen
+  gpt-image-2.5-flare     ~12s  equally good art
+  gpt-image-2.6-sunburst  ~23s  works, too slow to prefer
+This is the third image model retired under this product in seven months.
+Run GET /v1/models first next time: it lists what the key can actually use.
+
 Size: 1024x1024
 Quality: medium (override with IMAGE_QUALITY)
 
@@ -975,7 +988,7 @@ RATE_LIMIT_ENABLED=true         (set false only for local load testing)
 FROM_EMAIL=Storykin <hello@storykinbooks.com>
 SUPPORT_EMAIL=hello@storykinbooks.com
 STORY_MODEL=gpt-4o
-IMAGE_MODEL=gpt-image-1.5        (NOT dall-e-3 or gpt-image-1 — both retired)
+IMAGE_MODEL=gpt-image-2.6-flare  (NOT dall-e-3, gpt-image-1 or gpt-image-1.5 — all retired)
 IMAGE_QUALITY=medium             (low renders the wrong eye colour too often)
 IMAGE_SIZE=1024x1024
 MAX_CONCURRENT_IMAGES=3
